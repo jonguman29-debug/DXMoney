@@ -3,68 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyMoney</title>
+<title>MyMoney V2</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f2f4f7;
+  background: #f3f4f6;
+  color: #111827;
 }
 
 header {
   background: #111827;
   color: white;
-  padding: 25px;
+  padding: 25px 20px;
   text-align: center;
 }
 
+header h1 {
+  margin: 0;
+}
+
 .container {
-  padding: 20px;
   max-width: 500px;
   margin: auto;
+  padding: 18px;
 }
 
 .card {
   background: white;
-  padding: 20px;
-  border-radius: 15px;
+  padding: 18px;
+  border-radius: 16px;
   margin-bottom: 15px;
-  box-shadow: 0 3px 10px #0002;
+  box-shadow: 0 3px 12px #0002;
 }
 
 .balance {
   font-size: 32px;
   font-weight: bold;
+  margin-top: 8px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+}
+
+.stat {
+  flex: 1;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f9fafb;
+}
+
+.green {
+  color: #16a34a;
+}
+
+.red {
+  color: #dc2626;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
 }
 
 button {
   width: 100%;
-  padding: 15px;
-  border: 0;
+  padding: 14px;
+  border: none;
   border-radius: 10px;
   margin-top: 10px;
   font-size: 16px;
-  cursor: pointer;
+  font-weight: bold;
 }
 
-.income {
+.incomeBtn {
   background: #16a34a;
   color: white;
 }
 
-.expense {
+.expenseBtn {
   background: #dc2626;
   color: white;
 }
 
-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  margin-top: 8px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+.darkBtn {
+  background: #374151;
+  color: white;
+}
+
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.delete {
+  width: auto;
+  padding: 6px 10px;
+  margin: 0;
+  background: #ef4444;
+  color: white;
+  font-size: 12px;
+}
+
+body.dark {
+  background: #111827;
+  color: white;
+}
+
+body.dark .card,
+body.dark .stat {
+  background: #1f2937;
+}
+
+body.dark input,
+body.dark select {
+  background: #374151;
+  color: white;
+  border-color: #4b5563;
+}
+
+body.dark .transaction {
+  border-color: #374151;
 }
 </style>
 </head>
@@ -73,68 +145,208 @@ input {
 
 <header>
   <h1>💰 MyMoney</h1>
-  <p>My Personal Expense Tracker</p>
+  <p>Personal Expense Tracker</p>
 </header>
 
 <div class="container">
 
   <div class="card">
-    <h3>Balance</h3>
+    <h3>💵 Balance</h3>
     <div class="balance" id="balance">0 ETB</div>
   </div>
 
+  <div class="stats">
+
+    <div class="stat">
+      <small>Income</small>
+      <h3 class="green" id="income">0 ETB</h3>
+    </div>
+
+    <div class="stat">
+      <small>Expense</small>
+      <h3 class="red" id="expense">0 ETB</h3>
+    </div>
+
+  </div>
+
+  <br>
+
   <div class="card">
-    <h3>Add Income</h3>
-    <input type="number" id="incomeAmount" placeholder="Enter income">
-    <button class="income" onclick="addIncome()">＋ Add Income</button>
+
+    <h3>➕ Add Transaction</h3>
+
+    <select id="type">
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+
+    <input
+      type="number"
+      id="amount"
+      placeholder="Amount (ETB)"
+    >
+
+    <input
+      type="text"
+      id="note"
+      placeholder="Description"
+    >
+
+    <button class="incomeBtn" onclick="addTransaction()">
+      Add Transaction
+    </button>
+
   </div>
 
   <div class="card">
-    <h3>Add Expense</h3>
-    <input type="number" id="expenseAmount" placeholder="Enter expense">
-    <button class="expense" onclick="addExpense()">− Add Expense</button>
+
+    <h3>📋 History</h3>
+
+    <div id="history">
+      <p>No transactions yet.</p>
+    </div>
+
   </div>
 
   <div class="card">
-    <h3>📊 Summary</h3>
-    <p>Income: <b id="income">0 ETB</b></p>
-    <p>Expense: <b id="expense">0 ETB</b></p>
+
+    <button class="darkBtn" onclick="toggleDarkMode()">
+      🌙 Dark Mode
+    </button>
+
   </div>
 
 </div>
 
 <script>
-let income = 0;
-let expense = 0;
+
+let transactions =
+  JSON.parse(localStorage.getItem("transactions")) || [];
+
+function saveData() {
+  localStorage.setItem(
+    "transactions",
+    JSON.stringify(transactions)
+  );
+}
+
+function addTransaction() {
+
+  const type =
+    document.getElementById("type").value;
+
+  const amount =
+    Number(document.getElementById("amount").value);
+
+  const note =
+    document.getElementById("note").value;
+
+  if (amount <= 0) {
+    alert("Please enter an amount.");
+    return;
+  }
+
+  transactions.push({
+    id: Date.now(),
+    type: type,
+    amount: amount,
+    note: note || "No description"
+  });
+
+  saveData();
+
+  document.getElementById("amount").value = "";
+  document.getElementById("note").value = "";
+
+  update();
+}
+
+function deleteTransaction(id) {
+
+  transactions =
+    transactions.filter(t => t.id !== id);
+
+  saveData();
+
+  update();
+}
 
 function update() {
-  document.getElementById("income").innerText = income + " ETB";
-  document.getElementById("expense").innerText = expense + " ETB";
 
-  let balance = income - expense;
-  document.getElementById("balance").innerText = balance + " ETB";
-}
+  let income = 0;
+  let expense = 0;
 
-function addIncome() {
-  let amount = Number(document.getElementById("incomeAmount").value);
+  transactions.forEach(t => {
 
-  if (amount > 0) {
-    income += amount;
-    document.getElementById("incomeAmount").value = "";
-    update();
+    if (t.type === "income") {
+      income += t.amount;
+    } else {
+      expense += t.amount;
+    }
+
+  });
+
+  const balance = income - expense;
+
+  document.getElementById("income")
+    .innerText = income + " ETB";
+
+  document.getElementById("expense")
+    .innerText = expense + " ETB";
+
+  document.getElementById("balance")
+    .innerText = balance + " ETB";
+
+  const history =
+    document.getElementById("history");
+
+  if (transactions.length === 0) {
+
+    history.innerHTML =
+      "<p>No transactions yet.</p>";
+
+    return;
   }
+
+  history.innerHTML = "";
+
+  [...transactions]
+    .reverse()
+    .forEach(t => {
+
+      const div =
+        document.createElement("div");
+
+      div.className = "transaction";
+
+      const sign =
+        t.type === "income" ? "+" : "-";
+
+      const color =
+        t.type === "income"
+          ? "#16a34a"
+          : "#dc2626";
+
+      div.innerHTML = `
+        <div>
+          <b>${t.note}</b><br>
+          <span style="color:${color}">
+            ${sign}${t.amount} ETB
+          </span>
+        </div>
+
+        <button
+          class="delete"
+          onclick="deleteTransaction(${t.id})">
+          Delete
+        </button>
+      `;
+
+      history.appendChild(div);
+
+    });
 }
 
-function addExpense() {
-  let amount = Number(document.getElementById("expenseAmount").value);
+function toggleDarkMode() {
 
-  if (amount > 0) {
-    expense += amount;
-    document.getElementById("expenseAmount").value = "";
-    update();
-  }
-}
-</script>
-
-</body>
-  </html>
+  document.body.classList.toggle("dark");
