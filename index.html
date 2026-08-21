@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyMoney</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f4f7;
+}
+
+header {
+  background: #111827;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+.container {
+  padding: 20px;
+  max-width: 500px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 10px #0002;
+}
+
+.balance {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.income {
+  background: #16a34a;
+  color: white;
+}
+
+.expense {
+  background: #dc2626;
+  color: white;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💰 MyMoney</h1>
+  <p>My Personal Expense Tracker</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Balance</h3>
+    <div class="balance" id="balance">0 ETB</div>
+  </div>
+
+  <div class="card">
+    <h3>Add Income</h3>
+    <input type="number" id="incomeAmount" placeholder="Enter income">
+    <button class="income" onclick="addIncome()">＋ Add Income</button>
+  </div>
+
+  <div class="card">
+    <h3>Add Expense</h3>
+    <input type="number" id="expenseAmount" placeholder="Enter expense">
+    <button class="expense" onclick="addExpense()">− Add Expense</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 Summary</h3>
+    <p>Income: <b id="income">0 ETB</b></p>
+    <p>Expense: <b id="expense">0 ETB</b></p>
+  </div>
+
+</div>
+
+<script>
+let income = 0;
+let expense = 0;
+
+function update() {
+  document.getElementById("income").innerText = income + " ETB";
+  document.getElementById("expense").innerText = expense + " ETB";
+
+  let balance = income - expense;
+  document.getElementById("balance").innerText = balance + " ETB";
+}
+
+function addIncome() {
+  let amount = Number(document.getElementById("incomeAmount").value);
+
+  if (amount > 0) {
+    income += amount;
+    document.getElementById("incomeAmount").value = "";
+    update();
+  }
+}
+
+function addExpense() {
+  let amount = Number(document.getElementById("expenseAmount").value);
+
+  if (amount > 0) {
+    expense += amount;
+    document.getElementById("expenseAmount").value = "";
+    update();
+  }
+}
+</script>
+
+</body>
+  </html>
